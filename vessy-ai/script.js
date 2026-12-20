@@ -1119,7 +1119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!enabled) stopSnow();
     }
     function initSnowAccumulation() {
-        const targets = document.querySelectorAll('.tool-btn, .primary-btn, .glass-btn, .glass-card, .glass-surface, .dock-inner, .history-item, .message .glass-card, .home-card, .overlay-modal, .side-drawer, .usage-card, .attachment-chip, .center-title, .left-controls, .right-controls, .model-selector-wrap, .clock, .user-badge, .beta-chip, .footer-links, .dock-copyright');
+        const targets = document.querySelectorAll('.tool-btn, .primary-btn, .glass-btn, .glass-card, .glass-surface, .dock-inner, .history-item, .message .glass-card, .home-card, .overlay-modal, .side-drawer, .usage-card, .attachment-chip, .center-title, .right-controls, .model-selector-wrap, .user-badge, .beta-chip');
         targets.forEach(el => {
             if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
             const brush = () => { el.classList.add('brushed'); setTimeout(() => el.classList.remove('brushed'), 4000); };
