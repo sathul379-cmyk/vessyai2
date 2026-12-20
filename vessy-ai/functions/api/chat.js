@@ -74,7 +74,7 @@ Rules:
                 model,
                 messages,
                 temperature: mode === 'voice_call' ? 0.6 : 0.7,
-                max_completion_tokens: 2048
+                max_completion_tokens: 4096
             })
         });
 
@@ -150,6 +150,6 @@ function normalizeModelTier(value) {
 
 function getTextModel(modelTier) {
     return normalizeModelTier(modelTier) === 'fast'
-        ? 'openai/gpt-oss-120b'
-        : 'openai/gpt-oss-120b';
+        ? 'llama-3.1-8b-instant'
+        : 'llama-3.3-70b-versatile';
 }

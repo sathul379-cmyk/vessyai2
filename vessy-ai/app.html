@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vessy OS Workspace</title>
+    <title>Vessy OS Workspace 🎄</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -25,7 +26,7 @@
         </div>
     </div>
 
-    <div id="termsOverlay" class="overlay-screen">
+    <div id="termsOverlay" class="overlay-screen hidden">
         <div class="overlay-backdrop"></div>
         <div class="overlay-modal">
             <div class="overlay-glow"></div>
@@ -123,7 +124,7 @@
             </label>
             <div id="clock">00:00</div>
         </div>
-        <div class="center-title"><span class="title-icon">&#9670;</span> VESSY OS <span class="title-version">Workspace</span></div>
+        <div class="center-title"><span class="title-icon">❄️</span> 🎄 VESSY OS 🎅 <span class="title-version">Xmas Edition</span></div>
         <div class="right-controls"><div class="user-badge" id="userBadge"><i class="fa-solid fa-user"></i><span id="userBadgeName">---</span></div><button id="settingsBtn" class="glass-btn icon-only"><i class="fa-solid fa-gear"></i></button></div>
     </header>
 
@@ -193,6 +194,7 @@
                         <div class="bg-option" data-bg="blue">Neon</div>
                         <div class="bg-option" data-bg="pink">Cyber</div>
                     </div>
+                    <div class="toggle-row" style="margin-top:14px;"><span class="toggle-label">Falling Snow</span><label class="toggle-switch"><input type="checkbox" id="snowToggle" checked><span class="toggle-slider"></span></label></div>
                 </div>
 
                 <div class="drawer-section">

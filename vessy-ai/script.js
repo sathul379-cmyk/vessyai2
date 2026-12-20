@@ -84,7 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
         limitRewardBtn: byId('limitRewardBtn'),
         limitProBtn: byId('limitProBtn'),
         limitCloseBtn: byId('limitCloseBtn'),
-        clock: byId('clock')
+        clock: byId('clock'),
+        snowToggle: byId('snowToggle')
     };
 
     const STORAGE_KEYS = {
@@ -95,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         background: 'vessy_background',
         voiceReply: 'vessy_voice_reply_enabled',
         voiceName: 'vessy_voice_name',
-        modelTier: 'vessy_model_tier'
+        modelTier: 'vessy_model_tier',
+        snowEnabled: 'vessy_snow_enabled'
     };
 
     const MAX_ATTACHMENTS = 5;
@@ -111,6 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let conversationHistory = [];
     let chatSessions = [];
     let activeChatId = null;
+    let snowInterval = null;
+    let snowAccumTimer = null;
+    let xmasKeyBound = false;
     let selectedModelTier = localStorage.getItem(STORAGE_KEYS.modelTier) === 'smart' ? 'smart' : 'fast';
     let voiceReplyEnabled = localStorage.getItem(STORAGE_KEYS.voiceReply) !== 'false';
     let selectedVoiceName = localStorage.getItem(STORAGE_KEYS.voiceName) || '';
@@ -173,12 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         els.termsCheckbox.checked = false;
         els.termsAcceptBtn.disabled = true;
-        els.termsCheckbox.addEventListener('change', function () {
+        els.termsCheckbox?.addEventListener('change', function () {
             els.termsAcceptBtn.disabled = !this.checked;
             els.termsAcceptBtn.style.opacity = this.checked ? '1' : '0.3';
         });
 
-        els.termsAcceptBtn.addEventListener('click', () => {
+        els.termsAcceptBtn?.addEventListener('click', () => {
             if (!els.termsCheckbox.checked) return;
             localStorage.setItem(STORAGE_KEYS.terms, 'true');
             els.termsOverlay.classList.add('hidden');
@@ -227,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function initModelSelector() {
         if (!els.modelSelect) return;
         els.modelSelect.value = selectedModelTier;
-        els.modelSelect.addEventListener('change', () => {
+        els.modelSelect?.addEventListener('change', () => {
             selectedModelTier = els.modelSelect.value === 'smart' ? 'smart' : 'fast';
             localStorage.setItem(STORAGE_KEYS.modelTier, selectedModelTier);
             renderUsageState();
@@ -299,14 +304,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         els.voiceReplyToggle.checked = voiceReplyEnabled;
-        els.voiceReplyToggle.addEventListener('change', async () => {
+        els.voiceReplyToggle?.addEventListener('change', async () => {
             voiceReplyEnabled = els.voiceReplyToggle.checked;
             localStorage.setItem(STORAGE_KEYS.voiceReply, String(voiceReplyEnabled));
             await saveSettings({ voiceReplyEnabled: voiceReplyEnabled });
             setComposerStatus(voiceReplyEnabled ? 'Voice replies enabled.' : 'Voice replies disabled.', voiceReplyEnabled ? 'active' : '');
         });
 
-        els.voiceSelect.addEventListener('change', async () => {
+        els.voiceSelect?.addEventListener('change', async () => {
             selectedVoiceName = els.voiceSelect.value;
             localStorage.setItem(STORAGE_KEYS.voiceName, selectedVoiceName);
             await saveSettings({ preferredVoiceId: selectedVoiceName });
@@ -363,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        els.voiceBtn.addEventListener('click', async () => {
+        els.voiceBtn?.addEventListener('click', async () => {
             if (voiceCallMode) {
                 stopVoiceCall();
                 return;
@@ -672,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initComposer() {
-        els.plusBtn.addEventListener('click', () => {
+        els.plusBtn?.addEventListener('click', () => {
             els.composerMenu.classList.toggle('hidden');
         });
 
@@ -682,47 +687,47 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        els.sendBtn.addEventListener('click', () => handleSend({ fromVoice: false }));
-        els.userInput.addEventListener('keypress', event => {
+        els.sendBtn?.addEventListener('click', () => handleSend({ fromVoice: false }));
+        els.userInput?.addEventListener('keypress', event => {
             if (event.key === 'Enter') handleSend({ fromVoice: false });
         });
 
-        els.fileUploadBtn.addEventListener('click', () => {
+        els.fileUploadBtn?.addEventListener('click', () => {
             els.fileUploadInput.click();
             els.composerMenu.classList.add('hidden');
         });
-        els.imageUploadBtn.addEventListener('click', () => {
+        els.imageUploadBtn?.addEventListener('click', () => {
             els.imageUploadInput.click();
             els.composerMenu.classList.add('hidden');
         });
-        els.generateImageBtn.addEventListener('click', event => {
+        els.generateImageBtn?.addEventListener('click', event => {
             event.preventDefault();
             els.composerMenu.classList.add('hidden');
             setComposerStatus('Image creation is coming soon.', 'warn');
         });
-        els.generateImageBtn.addEventListener('mouseenter', () => {
+        els.generateImageBtn?.addEventListener('mouseenter', () => {
             setComposerStatus('Image creation is coming soon.', 'warn');
         });
-        els.generateImageBtn.addEventListener('mouseleave', () => {
+        els.generateImageBtn?.addEventListener('mouseleave', () => {
             if (!pendingAttachments.length) clearComposerStatus();
         });
-        els.generateVideoBtn.addEventListener('click', event => {
+        els.generateVideoBtn?.addEventListener('click', event => {
             event.preventDefault();
             els.composerMenu.classList.add('hidden');
             setComposerStatus('Video creation is coming soon.', 'warn');
         });
-        els.generateVideoBtn.addEventListener('mouseenter', () => {
+        els.generateVideoBtn?.addEventListener('mouseenter', () => {
             setComposerStatus('Coming soon.', 'warn');
         });
-        els.generateVideoBtn.addEventListener('mouseleave', () => {
+        els.generateVideoBtn?.addEventListener('mouseleave', () => {
             if (!pendingAttachments.length) clearComposerStatus();
         });
 
-        els.fileUploadInput.addEventListener('change', async event => {
+        els.fileUploadInput?.addEventListener('change', async event => {
             await addSelectedFiles(Array.from(event.target.files || []), 'file');
             event.target.value = '';
         });
-        els.imageUploadInput.addEventListener('change', async event => {
+        els.imageUploadInput?.addEventListener('change', async event => {
             await addSelectedFiles(Array.from(event.target.files || []), 'image');
             event.target.value = '';
         });
@@ -802,6 +807,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!pendingAttachments.length) clearComposerStatus();
             });
         });
+        initSnowAccumulation();
     }
 
     async function handleSend({ fromVoice }) {
@@ -895,6 +901,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await speakReply(data.reply || '', mode === 'voice_call');
                 await saveChat(historyText || prompt, data.reply || data.error || '', modelTier);
                 renderHistoryList();
+                initSnowAccumulation();
             }
         } catch {
             const messageEl = byId(`msg-${id}`);
@@ -949,6 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         els.chatWindow.appendChild(wrapper);
         els.chatWindow.scrollTop = els.chatWindow.scrollHeight;
+        initSnowAccumulation();
     }
 
     async function saveChat(userMessage, aiMessage, modelTier = selectedModelTier) {
@@ -976,7 +984,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initAuth() {
-        els.loginBtn.addEventListener('click', async () => {
+        els.loginBtn?.addEventListener('click', async () => {
             const username = els.loginUsername.value;
             const password = els.loginPassword.value;
             try {
@@ -1004,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        els.signupBtn.addEventListener('click', async () => {
+        els.signupBtn?.addEventListener('click', async () => {
             const username = els.signupUsername.value;
             const password = els.signupPassword.value;
             const email = byId('signupEmail').value;
@@ -1052,10 +1060,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function initSession() {
-        if (localStorage.getItem(STORAGE_KEYS.terms) === 'true') {
-            els.termsOverlay.classList.add('hidden');
-            if (!checkSession()) els.authOverlay.classList.remove('hidden');
+        if (!localStorage.getItem(STORAGE_KEYS.terms)) {
+            els.termsOverlay?.classList.remove('hidden');
+        } else if (!checkSession()) {
+            els.authOverlay?.classList.remove('hidden');
         }
+
+        // Xmas update
+        initSnow();
+        initSnowControl();
+        initSnowAccumulation();
+        initXmasEggs();
 
         setInterval(() => {
             if (currentUsername) checkRestrictionStatus(false);
@@ -1067,6 +1082,117 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentUsername) checkRestrictionStatus(false);
         });
     }
+
+    // --- XMAS HELPERS ---
+    function initSnow() {
+        if (localStorage.getItem(STORAGE_KEYS.snowEnabled) === 'false') return;
+        if (snowInterval) return;
+        snowInterval = setInterval(() => {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            const size = Math.random() * 5 + 2;
+            snowflake.style.width = size + 'px';
+            snowflake.style.height = size + 'px';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            snowflake.style.opacity = String(Math.random() * 0.6 + 0.2);
+            document.body.appendChild(snowflake);
+            setTimeout(() => snowflake.remove(), 8000);
+        }, 250);
+    }
+    function stopSnow() {
+        clearInterval(snowInterval);
+        snowInterval = null;
+        document.querySelectorAll('.snowflake').forEach(el => el.remove());
+    }
+    function initSnowControl() {
+        const toggle = byId('snowToggle') || els.snowToggle;
+        const enabled = localStorage.getItem(STORAGE_KEYS.snowEnabled) !== 'false';
+        if (toggle) {
+            toggle.checked = enabled;
+            toggle.addEventListener('change', () => {
+                const isEnabled = toggle.checked;
+                localStorage.setItem(STORAGE_KEYS.snowEnabled, String(isEnabled));
+                if (isEnabled) initSnow(); else stopSnow();
+            });
+        }
+        if (!enabled) stopSnow();
+    }
+    function initSnowAccumulation() {
+        const targets = document.querySelectorAll('.tool-btn, .primary-btn, .glass-btn, .glass-card, .glass-surface, .dock-inner, .history-item, .message .glass-card, .home-card, .overlay-modal, .side-drawer, .usage-card, .attachment-chip, .center-title, .left-controls, .right-controls, .model-selector-wrap, .clock, .user-badge, .beta-chip, .footer-links, .dock-copyright');
+        targets.forEach(el => {
+            if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+            const brush = () => { el.classList.add('brushed'); setTimeout(() => el.classList.remove('brushed'), 4000); };
+            if (!el.dataset.snowBound) {
+                el.dataset.snowBound = '1';
+                el.addEventListener('mouseenter', brush);
+                el.addEventListener('pointerdown', brush);
+                el.addEventListener('click', brush);
+            }
+            if (!el.querySelector('.snow-pile')) {
+                const pile = document.createElement('div');
+                pile.className = 'snow-pile';
+                el.appendChild(pile);
+                pile.addEventListener('mouseenter', brush);
+                pile.addEventListener('pointerdown', brush);
+                pile.addEventListener('click', brush);
+            }
+        });
+        if (snowAccumTimer) return;
+        let usageSeconds = 0;
+        snowAccumTimer = setInterval(() => {
+            usageSeconds++;
+            const ratio = Math.min(1, usageSeconds / 300); // 5 minutes to fully covered
+            document.querySelectorAll('.snow-pile').forEach(pile => {
+                const parent = pile.parentElement;
+                if (!parent) return;
+                if (parent.classList.contains('brushed')) {
+                    pile.style.opacity = '0';
+                    pile.classList.remove('blocking');
+                    return;
+                }
+                pile.style.opacity = String(ratio * 0.96);
+                if (ratio >= 0.85) pile.classList.add('blocking');
+                else pile.classList.remove('blocking');
+            });
+        }, 1000);
+    }
+    function initXmasEggs() {
+        const brand = document.querySelector('.center-title') || document.querySelector('.doc-brand');
+        let clicks = 0;
+        if (brand && !brand.dataset.xmasBound) {
+            brand.dataset.xmasBound = '1';
+            brand.addEventListener('click', () => {
+                clicks++;
+                if (clicks >= 7) { clicks = 0; triggerSantaSleigh(); }
+            });
+        }
+        if (!xmasKeyBound) {
+            xmasKeyBound = true;
+            let buf = '';
+            window.addEventListener('keydown', e => {
+                buf += (e.key || '').toLowerCase();
+                if (buf.length > 20) buf = buf.slice(-20);
+                if (buf.includes('segway')) { buf = ''; triggerSantaSleigh(); }
+            });
+        }
+    }
+    function triggerSantaSleigh() {
+        if (document.getElementById('santaSegwayContainer')) return;
+        const container = document.createElement('div');
+        container.id = 'santaSegwayContainer';
+        container.innerHTML = '🎅🛷';
+        document.body.appendChild(container);
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance('Ho ho ho!');
+            u.rate = 0.9;
+            u.pitch = 0.7;
+            window.speechSynthesis.speak(u);
+        }
+        container.classList.add('riding');
+        setTimeout(() => container.remove(), 8500);
+    }
+    // --- END XMAS HELPERS ---
 
     function checkSession() {
         try {
@@ -1264,7 +1390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadChatHistory() {
-        if (!currentUsername) return;
+        if (!currentUsername || !sessionToken) return;
         try {
             const response = await fetch('/api/chat-history', {
                 method: 'POST',
@@ -1330,6 +1456,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const items = chatSessions.slice(0, 30);
         if (!items.length) {
             els.historyList.innerHTML = '<div class="history-item empty">No chat history yet.</div>';
+            initSnowAccumulation();
             return;
         }
         els.historyList.innerHTML = items.map(item => {
@@ -1346,16 +1473,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadChatSession(button.dataset.chatId);
             });
         });
+        initSnowAccumulation();
     }
 
     function initChromeActions() {
-        els.personalizationToggle.addEventListener('change', async () => {
+        els.personalizationToggle?.addEventListener('change', async () => {
             await saveSettings({ personalizationEnabled: els.personalizationToggle.checked });
             const memory = accountData?.memory || [];
             updatePersonalizationStatus(els.personalizationToggle.checked, memory);
         });
 
-        els.deletePersonalizationBtn.addEventListener('click', async () => {
+        els.deletePersonalizationBtn?.addEventListener('click', async () => {
             if (!confirm('Delete all learned personalization data?')) return;
             await fetch('/api/account', {
                 method: 'POST',
@@ -1371,11 +1499,11 @@ document.addEventListener('DOMContentLoaded', () => {
             setComposerStatus('Learned data deleted.', 'active');
         });
 
-        els.logoutBtn.addEventListener('click', logoutUser);
+        els.logoutBtn?.addEventListener('click', logoutUser);
         els.adminPanelBtn?.addEventListener('click', () => {
             location.href = 'admin2026/';
         });
-        els.deleteAccountBtn.addEventListener('click', async () => {
+        els.deleteAccountBtn?.addEventListener('click', async () => {
             if (!confirm('Delete your account permanently? This cannot be undone.')) return;
             const response = await fetch('/api/account', {
                 method: 'POST',
@@ -1413,13 +1541,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initCameraModal() {
-        els.cameraOpenBtn.addEventListener('click', async () => {
+        els.cameraOpenBtn?.addEventListener('click', async () => {
             els.composerMenu.classList.add('hidden');
             await openCamera();
         });
-        els.cameraCloseBtn.addEventListener('click', closeCameraModal);
-        els.capturePhotoBtn.addEventListener('click', capturePhotoFromCamera);
-        els.switchCameraBtn.addEventListener('click', async () => {
+        els.cameraCloseBtn?.addEventListener('click', closeCameraModal);
+        els.capturePhotoBtn?.addEventListener('click', capturePhotoFromCamera);
+        els.switchCameraBtn?.addEventListener('click', async () => {
             if (cameraDevices.length < 2) return;
             currentCameraIndex = (currentCameraIndex + 1) % cameraDevices.length;
             await startCameraStream();
@@ -1508,7 +1636,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function checkRestrictionStatus(skipReload) {
-        if (!currentUsername) return;
+        if (!currentUsername || !sessionToken) return;
         try {
             const response = await fetch('/api/ban-user', {
                 method: 'POST',
