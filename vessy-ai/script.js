@@ -1184,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = '🎅🛷';
         document.body.appendChild(container);
         if ('speechSynthesis' in window) {
-            const u = new SpeechSynthesisUtterance('Ho ho ho!');
+            const u = new SpeechSynthesisUtterance('Ho ho ho! Merry Christmas from Vessy!');
             u.rate = 0.9;
             u.pitch = 0.7;
             window.speechSynthesis.speak(u);
