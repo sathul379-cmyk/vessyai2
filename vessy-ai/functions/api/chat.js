@@ -151,5 +151,5 @@ function normalizeModelTier(value) {
 function getTextModel(modelTier) {
     return normalizeModelTier(modelTier) === 'fast'
         ? 'openai/gpt-oss-120b'
-        :
+        : 'llama-3.3-70b-versatile';
 }
